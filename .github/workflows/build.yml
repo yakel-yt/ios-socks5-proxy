@@ -16,7 +16,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode
 
       - name: Install XcodeGen
         run: brew install xcodegen
