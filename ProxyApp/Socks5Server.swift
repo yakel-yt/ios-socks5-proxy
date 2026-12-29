@@ -110,8 +110,8 @@ final class Socks5Server {
 
             self.listener = listener
             // Bind loopback explicitly where supported.
-            listener.parameters.requiredLocalEndpoint = NWEndpoint.hostPort(
-                host: .ipv4(.loopback), port: nwPort)
+            // disabled duplicate bind
+                
             listener.start(queue: self.queue)
         }
     }
