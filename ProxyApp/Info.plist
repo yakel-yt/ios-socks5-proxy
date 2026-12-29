@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>ProxyApp</string>
+    <key>CFBundleDisplayName</key>
+    <string>SOCKS5 Proxy</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.example.proxyapp</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleExecutable</key>
+    <string>ProxyApp</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>UILaunchScreen</key>
+    <dict/>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+    </array>
+    <key>UIUserInterfaceStyle</key>
+    <string>Dark</string>
+
+    <!-- This is the mechanism that lets the proxy keep running after the
+         screen locks / the app is backgrounded on stock, non-jailbroken
+         iOS. See BackgroundKeepAlive.swift for the full explanation and
+         caveats. -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>audio</string>
+    </array>
+
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <!-- The proxy itself only ever binds 127.0.0.1, and outbound
+             connections it makes on your behalf are to whatever the SOCKS
+             client asked for (including plain HTTP), so ATS's default
+             HTTPS-only policy would otherwise block legitimate plain-HTTP
+             CONNECT targets requested by the PC side. -->
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
+</dict>
+</plist>

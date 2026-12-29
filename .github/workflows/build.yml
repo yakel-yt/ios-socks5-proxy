@@ -1,0 +1,62 @@
+name: Build unsigned IPA
+
+# Runs entirely on GitHub's macOS runners, so you need zero Mac hardware --
+# just push this repo (from Windows, via git or the GitHub web UI upload)
+# and download the .ipa from the workflow's "Artifacts" section when it's
+# done (top of the workflow run page, after the run finishes).
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned .app for iOS device (arm64)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ProxyApp.xcodeproj \
+            -scheme ProxyApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Package .ipa (Payload/*.app zipped)
+        run: |
+          set -euo pipefail
+          APP_PATH="build/Build/Products/Release-iphoneos/ProxyApp.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Build product not found at $APP_PATH" >&2
+            find build/Build/Products -maxdepth 3 >&2 || true
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r ProxyApp-unsigned.ipa Payload
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProxyApp-unsigned-ipa
+          path: ProxyApp-unsigned.ipa
+          retention-days: 14

@@ -1,0 +1,44 @@
+# XcodeGen project spec. GitHub Actions' macOS runner generates and builds
+# the .xcodeproj from this at CI time (`xcodegen generate`), so you never
+# need Xcode on your Windows machine, and nobody has to hand-maintain a
+# fragile .pbxproj file.
+name: ProxyApp
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+targets:
+  ProxyApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: ProxyApp
+        excludes:
+          - "Info.plist"
+    resources:
+      - path: ProxyApp/Resources
+    info:
+      path: ProxyApp/Info.plist
+      properties:
+        CFBundleDisplayName: SOCKS5 Proxy
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.proxyapp
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        # Unsigned build for sideloading -- CI never touches a signing
+        # identity or provisioning profile.
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
